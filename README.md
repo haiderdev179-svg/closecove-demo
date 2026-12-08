@@ -1,13 +1,20 @@
-# FitFlow AI — Iron Village Fitness demo
+# CloseCove demo (demo.closecove.com)
 
-Sales demo of an AI lead-response and member-retention product for independent gyms. Mocked data only. No Twilio, calendar APIs, auth, or database.
+Sales demo of CloseCove's missed-call text-back for contractors: HVAC, plumbing, roofing and electrical. Sample data only. Nothing is sent or saved.
 
-## Pitch order (~3 minutes)
+## Pages
 
-1. **Gym site** `/` — open the orange chat widget, ask pricing / classes, then book a trial.
-2. **Missed call** `/demo/missed-call` — let the sequence play; hit **Replay Demo** if needed.
-3. **Win-back** `/demo/winback` — at-risk members, day-14 SMS, re-engaged vs no response.
-4. **Dashboard** `/dashboard` — owner stats; the chat trial appears in **New Leads**.
+1. `/` — pick a trade, see the first text, try the website chat, see CloseCove pricing.
+2. `/demo/missed-call` — a missed call turns into a booking request and an owner alert.
+3. `/demo/winback` — reminders to past customers (Growth plan).
+4. `/dashboard` — the owner's list of booking requests.
+
+Add `?trade=hvac`, `plumbing`, `roofing` or `electrical` to a link to open that trade.
+
+## Keep in step with the product
+
+- The first text and the owner alert wording follow `closecove-missed-call` (`business.js`, `server.js`).
+- Plans and prices follow the pricing section on closecove.com.
 
 ## Run locally
 
@@ -15,13 +22,3 @@ Sales demo of an AI lead-response and member-retention product for independent g
 npm install
 npm run dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Deploy (Vercel)
-
-```bash
-npx vercel
-```
-
-Or import this folder in the Vercel dashboard. No env vars required for the canned demo.

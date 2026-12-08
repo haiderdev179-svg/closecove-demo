@@ -2,12 +2,11 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useBusiness } from "@/lib/business-context";
-import { businessProfiles, type BusinessType, type Lead } from "./data";
+import type { Lead, Trade } from "./data";
 
 type LeadsContextValue = {
   leads: Lead[];
   addLead: (lead: Omit<Lead, "id" | "createdAt">) => void;
-  extraLeadsCount: number;
 };
 
 const LeadsContext = createContext<LeadsContextValue | null>(null);
@@ -21,41 +20,28 @@ function formatNow() {
 }
 
 export function LeadsProvider({ children }: { children: ReactNode }) {
-  const { business, industry } = useBusiness();
-  const [leadBuckets, setLeadBuckets] = useState<Record<BusinessType, Lead[]>>(() =>
-    Object.fromEntries(
-      Object.entries(businessProfiles).map(([key, profile]) => [key, profile.seedLeads]),
-    ) as Record<BusinessType, Lead[]>,
-  );
-
-  const activeBusiness = business ?? businessProfiles.other;
-  const activeIndustry = industry ?? "other";
-  const leads = leadBuckets[activeIndustry] ?? activeBusiness.seedLeads;
+  const { business } = useBusiness();
+  // Requests made during this visit, kept per trade
+  const [added, setAdded] = useState<Partial<Record<Trade, Lead[]>>>({});
 
   const addLead = useCallback(
     (lead: Omit<Lead, "id" | "createdAt">) => {
-      setLeadBuckets((prev) => ({
-        ...prev,
-        [activeIndustry]: [
-          {
-            ...lead,
-            id: `live-${Date.now()}`,
-            createdAt: formatNow(),
-          },
-          ...(prev[activeIndustry] ?? activeBusiness.seedLeads),
-        ],
-      }));
+      setAdded((prev) => {
+        const current = prev[business.id] ?? [];
+        // Replaying the missed call must not add the same request twice
+        const others = current.filter((l) => !(l.phone === lead.phone && l.job === lead.job));
+        return {
+          ...prev,
+          [business.id]: [{ ...lead, id: `live-${Date.now()}`, createdAt: formatNow() }, ...others],
+        };
+      });
     },
-    [activeBusiness.seedLeads, activeIndustry],
+    [business.id],
   );
 
   const value = useMemo<LeadsContextValue>(
-    () => ({
-      leads,
-      extraLeadsCount: Math.max(0, leads.length - business.seedLeads.length),
-      addLead,
-    }),
-    [addLead, business.seedLeads.length, leads],
+    () => ({ leads: [...(added[business.id] ?? []), ...business.seedLeads], addLead }),
+    [added, addLead, business],
   );
 
   return <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>;

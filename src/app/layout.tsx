@@ -16,9 +16,9 @@ const oswald = Oswald({
 });
 
 export const metadata: Metadata = {
-  title: "CloseCove | AI Sales Demo",
+  title: "CloseCove demo for contractors",
   description:
-    "Multi-industry AI sales demo for business lead response, retention, and monitoring across service-focused companies.",
+    "See how a missed call becomes a booking request for HVAC, plumbing, roofing and electrical businesses.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
